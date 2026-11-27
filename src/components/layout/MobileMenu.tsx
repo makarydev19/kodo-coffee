@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
+import { AnimatePresence, motion, type Variants } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { EASE_EXPO } from "@/animations/springs";
 import type { NavItem } from "@/content/types";
 import { site } from "@/content/site";
@@ -35,7 +36,7 @@ const linkV: Variants = {
 export function MobileMenu({ open, onClose, nav }: MobileMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   useFocusTrap(open, ref, onClose, closeRef);
 
   return (
@@ -55,7 +56,7 @@ export function MobileMenu({ open, onClose, nav }: MobileMenuProps) {
       aria-labelledby="mobile-menu-title"
       data-anim="mobile-menu"
       data-theme="dark"
-      className="fixed inset-0 z-[75] flex flex-col overflow-y-auto bg-espresso text-cream lg:hidden"
+      className="fixed inset-0 z-[75] flex flex-col overflow-y-auto overscroll-contain bg-espresso text-cream lg:hidden"
     >
       <div className="container-k flex h-16 shrink-0 items-center justify-between">
         <h2 id="mobile-menu-title" className="t-mono text-label text-mute-dark">

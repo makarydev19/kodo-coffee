@@ -769,3 +769,12 @@ All of §5 is implemented. `npm run lint` and `npm run build` pass, and `/` is s
 - **Subscription:** the section's own orange background is made transparent (`.subscribe-clip`) during the clip-path reveal, otherwise the reveal would be invisible.
 - **Footer:** wordmark masks get inline padding too, so the negative tracking doesn't clip the last glyph.
 - **Header:** the existing theme observer is kept (it works with Lenis). Auto-hide never triggers while a dialog is open, while the header has focus, or within 1.5s of an add-to-bag.
+
+### Mobile performance pass
+Measured on the prod build with Playwright (Pixel 7 / iPhone 13, CPU ×4, CDP touch flicks through the whole page, rAF frame log + long-task observer). Pixel 7 before → after: avg frame 37.2 → 22.5ms, frames over 33ms 520 → 121, long tasks 45 (2.8s) → 3 (0.25s).
+- **Endless loops pause off screen** (`playWhileVisible` in `gsap.ts`): hero bag float / heartbeat / steam / badge, marquee tracks + beans, map ripples, subscription bag float. They used to mutate styles and SVG attributes every frame wherever the user was, so every frame ran style + layout + paint (about 900ms of main-thread work per second at CPU ×4, even while reading the shop). The marquee velocity coupling also skips its tweens while the bands are off screen.
+- **Header theme uses an IntersectionObserver** (a 1px probe line 40px from the top) instead of reading every section's `getBoundingClientRect` on each scroll frame. Those reads forced layouts and were the top script cost.
+- **Lenis is skipped on touch devices** (`(hover: none) and (pointer: coarse)`). With `syncTouch: false` it never smoothed touch. It only added non-passive touch listeners. Anchors use a native smooth scroll there, and `html.is-locked` still locks the page.
+- **The grain overlay has no `mix-blend-mode` on touch devices** (plain alpha 0.04).
+- **Footer wordmark scrub on phones** now runs `top bottom` → `max` with `scrub: 1`. The old range was about 100px, so the chars popped in during a single flick.
+- **`useReducedMotionSafe` replaces Framer's `useReducedMotion`** in components. With reduced motion, the client's first render differed from the SSR HTML, which caused a hydration attribute mismatch in dev.

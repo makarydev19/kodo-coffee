@@ -47,6 +47,24 @@ export function padMasks(masks: Element[], em = 0.14, inlineEm = 0) {
     gsap.set(masks, { paddingLeft: `${inlineEm}em`, marginLeft: `-${inlineEm}em`, paddingRight: `${inlineEm}em`, marginRight: `-${inlineEm}em` });
 }
 
+/**
+ * Pause endless decorative loops while `trigger` is off screen, resume when it comes back.
+ * Perf (phones): every running loop mutates inline styles / SVG attributes each frame, which
+ * forces a style recalc + layout + paint of the page even when nobody can see it. Measured on a
+ * Pixel 7 profile (CPU ×4) the hero, marquee and map loops kept the main thread ~90% busy
+ * while the user was reading the shop. The tweens keep their playheads, so nothing jumps.
+ */
+export function playWhileVisible(trigger: Element, anims: gsap.core.Animation[]) {
+  const apply = (on: boolean) => anims.forEach((a) => (on ? a.resume() : a.pause()));
+  const st = ScrollTrigger.create({ trigger, start: "top bottom", end: "bottom top", onToggle: (self) => apply(self.isActive) });
+  apply(st.isActive);
+  return st;
+}
+
+/** Touch-first devices (phones, tablets): no hover, coarse pointer. */
+export const isTouchDevice = () =>
+  typeof window !== "undefined" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
 export const isFinePointer = () =>
   typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 

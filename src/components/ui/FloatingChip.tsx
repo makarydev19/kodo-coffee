@@ -1,11 +1,12 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { FlavorChip } from "./FlavorChip";
 
 /** Flavour chip with an endless gentle float (DESIGN §5.4). Static with reduced motion. */
 export function FloatingChip({ label, tone, index }: { label: string; tone: "cream" | "orange" | "espresso"; index: number }) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   return (
     <motion.span
       className="inline-block"

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, animate, motion } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import type { ProductId, Size } from "@/content/types";
 import { getProduct } from "@/content/products";
 import { sizeLabel } from "@/lib/format";
@@ -26,7 +27,7 @@ export function AddToBagButton({ productId, size, onAdd, className = "" }: AddTo
   const [phase, setPhase] = useState<Phase>("idle");
   const timers = useRef<number[]>([]);
   const btnRef = useRef<HTMLButtonElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const p = getProduct(productId);
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);

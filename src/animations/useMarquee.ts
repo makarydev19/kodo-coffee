@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { gsap, MQ, ScrollTrigger, useGSAP, type MQConditions } from "./gsap";
+import { gsap, MQ, ScrollTrigger, playWhileVisible, useGSAP, type MQConditions } from "./gsap";
 
 /**
  * Crossed marquee bands (DESIGN §5.3): seamless xPercent loops (content ×2), timeScale coupled
@@ -31,6 +31,17 @@ export function useMarquee(scope: RefObject<HTMLElement | null>) {
           return tw;
         });
 
+        // bean separators
+        const beans = gsap.to(root.querySelectorAll('[data-anim="marquee-bean"]'), {
+          rotation: 360,
+          transformOrigin: "50% 50%",
+          duration: 6,
+          ease: "none",
+          repeat: -1,
+        });
+        // loops only run while the bands are on screen (see playWhileVisible)
+        const visible = playWhileVisible(root, [...loops, beans]);
+
         let sign = 1;
         const settle = gsap.delayedCall(0.6, () => {
           gsap.to(loops, { timeScale: sign, duration: 0.8, ease: "power2.out", overwrite: true });
@@ -39,20 +50,12 @@ export function useMarquee(scope: RefObject<HTMLElement | null>) {
           start: 0,
           end: "max",
           onUpdate: (self) => {
+            if (!visible.isActive) return; // no tween churn for off-screen bands
             const v = gsap.utils.clamp(-1, 1, self.getVelocity() / 1500);
             sign = self.direction;
             gsap.to(loops, { timeScale: (1 + Math.abs(v) * 3) * sign, duration: 0.4, overwrite: true });
             settle.restart(true);
           },
-        });
-
-        // bean separators
-        gsap.to(root.querySelectorAll('[data-anim="marquee-bean"]'), {
-          rotation: 360,
-          transformOrigin: "50% 50%",
-          duration: 6,
-          ease: "none",
-          repeat: -1,
         });
 
         // entry

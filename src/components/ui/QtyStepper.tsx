@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { EASE_EXPO } from "@/animations/springs";
 
 interface QtyStepperProps {
@@ -18,7 +19,7 @@ interface QtyStepperProps {
 /** Stepper with press feedback and a direction-aware number roll (DESIGN §5.8 / §5.10). */
 export function QtyStepper({ value, min = 1, max = 9, onChange, label, size = "md", className = "" }: QtyStepperProps) {
   const btn = size === "sm" ? "h-11 w-11" : "h-12 w-12";
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   // direction of the last change (adjusting state during render — React's "previous value" pattern)
   const [prev, setPrev] = useState(value);
   const [dir, setDir] = useState(1);

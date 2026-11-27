@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import type { Filter, FilterId, Product, SectionIntro } from "@/content/types";
 import { FilterPills } from "@/components/ui/FilterPills";
 import { ProductCard } from "@/components/ui/ProductCard";
@@ -19,7 +20,7 @@ export function ProductGrid({ intro, products, filters }: ProductGridProps) {
   const [active, setActive] = useState<FilterId>("all");
   const shown = active === "all" ? products : products.filter((p) => p.category === active);
   const gridRef = useRef<HTMLUListElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   useProductReveal(gridRef);
 
   const onFilter = (id: FilterId) => {

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, type KeyboardEvent } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { snappy } from "@/animations/springs";
 
 interface SegmentedControlProps<T extends string> {
@@ -33,7 +34,7 @@ export function SegmentedControl<T extends string>({
   describedBy,
 }: SegmentedControlProps<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const idx = Math.max(0, options.findIndex((o) => o.value === value));

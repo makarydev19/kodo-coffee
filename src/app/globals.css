@@ -599,6 +599,15 @@ html.is-locked {
   overflow: hidden;
 }
 
+/* Perf on touch devices: a full-viewport fixed layer with mix-blend-mode makes the compositor
+   blend the whole screen on every scroll frame. Plain alpha keeps the grain texture. */
+@media (hover: none) and (pointer: coarse) {
+  .grain-overlay {
+    mix-blend-mode: normal;
+    opacity: 0.04;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

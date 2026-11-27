@@ -4,12 +4,12 @@ import { useId } from "react";
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
   useVelocity,
   type MotionValue,
 } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { roastColors, roastSheen } from "@/content/roast";
 import { darken, lerpStops } from "@/lib/color";
 import { floatSpring } from "@/animations/springs";
@@ -28,7 +28,7 @@ const STOPS = [1, 2, 3, 4, 5];
 /** Roast-level bean (DESIGN §4.5 / §5.5). */
 export function RoastBean({ level, active = false, title, className }: RoastBeanProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const fallback = useMotionValue(typeof level === "number" ? level : 3);
   const lv = typeof level === "number" ? fallback : level;
 

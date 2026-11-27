@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { footer } from "@/content/footer";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -14,7 +15,7 @@ export function NewsletterForm() {
   const [error, setError] = useState(false);
   const [done, setDone] = useState(false);
 
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const validate = (v: string) => EMAIL.test(v.trim());
 
   const submit = (e: FormEvent<HTMLFormElement>) => {

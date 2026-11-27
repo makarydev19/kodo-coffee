@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent } from "react";
-import { animate, motion, useReducedMotion, useTransform, type MotionValue } from "motion/react";
+import { animate, motion, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import type { RoastStop } from "@/content/types";
 import { roastLabels } from "@/content/roast";
 import { BeanGlyph } from "@/components/visuals/BeanGlyph";
@@ -24,7 +25,7 @@ interface RoastSliderProps {
 export function RoastSlider({ level, stop, stops, onDragChange }: RoastSliderProps) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const active = stops[stop - 1];
   const max = stops.length;
   const t = useTransform(level, (v) => (Math.min(max, Math.max(1, v)) - 1) / (max - 1));

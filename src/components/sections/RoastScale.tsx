@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import type { RoastStop, SectionIntro } from "@/content/types";
 import { roastLabels } from "@/content/roast";
 import { getProduct } from "@/content/products";
@@ -49,7 +50,7 @@ export function RoastScale({ intro, stops }: { intro: SectionIntro; stops: Roast
   const level = useMotionValue(3);
   const [stopNo, setStopNo] = useState(3);
   const [dragging, setDragging] = useState(false);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   useMotionValueEvent(level, "change", (v) => {
     const r = Math.min(stops.length, Math.max(1, Math.round(v)));
     if (r !== stopNo) setStopNo(r);

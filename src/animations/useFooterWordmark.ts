@@ -14,7 +14,8 @@ export function useFooterWordmark(scope: RefObject<HTMLElement | null>) {
       if (!root) return;
       const mm = gsap.matchMedia();
       mm.add(MQ, (ctx) => {
-        if ((ctx.conditions as MQConditions).reduce) return;
+        const { reduce, mobile } = ctx.conditions as MQConditions;
+        if (reduce) return;
         const mark = root.querySelector<HTMLElement>('[data-anim="footer-wordmark"]');
         const line = mark?.querySelector<HTMLElement>(".split-line");
         const kanji = root.querySelector('[data-anim="footer-kanji"]');
@@ -32,7 +33,12 @@ export function useFooterWordmark(scope: RefObject<HTMLElement | null>) {
             padMasks(split.masks, 0.16, 0.12);
             gsap.set(line, { opacity: 1 });
             const tl = gsap.timeline({
-              scrollTrigger: { trigger: mark, start: "top bottom", end: "bottom bottom", scrub: 0.6 },
+              // Phones: the wordmark is only ~100px tall, so "bottom bottom" gave a ~100px scrub that one
+              // flick crossed in two frames (the chars just popped in). Run it to the end of the page
+              // there (~2x the range) with a softer catch-up.
+              scrollTrigger: mobile
+                ? { trigger: mark, start: "top bottom", end: "max", scrub: 1 }
+                : { trigger: mark, start: "top bottom", end: "bottom bottom", scrub: 0.6 },
             });
             tl.fromTo(split.chars, { yPercent: 100 }, { yPercent: 0, stagger: 0.06, ease: "none", duration: 0.5 }, 0);
             if (ecg) tl.fromTo(ecg, { drawSVG: "0%" }, { drawSVG: "100%", ease: "none", duration: 0.7 }, 0);

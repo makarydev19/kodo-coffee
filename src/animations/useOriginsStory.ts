@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { gsap, MQ, ScrollTrigger, SplitText, fontsReady, useGSAP, type MQConditions } from "./gsap";
+import { gsap, MQ, ScrollTrigger, SplitText, fontsReady, playWhileVisible, useGSAP, type MQConditions } from "./gsap";
 import { getLenis } from "./lenis-store";
 
 const FRONT_EVENT = "kodo:origins-front";
@@ -56,11 +56,15 @@ export function useOriginsStory(scope: RefObject<HTMLElement | null>) {
       const ripples = qa<SVGCircleElement>("map-ripple");
 
       const ripple = () =>
-        ripples.forEach((r, i) =>
-          gsap.fromTo(
-            r,
-            { scale: 1, opacity: 0.6 },
-            { scale: 3, opacity: 0, duration: 1.8, ease: "power1.out", repeat: -1, delay: i * 0.4, svgOrigin: `${r.getAttribute("cx")} ${r.getAttribute("cy")}` },
+        // endless: paused while the section is off screen (playWhileVisible)
+        playWhileVisible(
+          root,
+          ripples.map((r, i) =>
+            gsap.fromTo(
+              r,
+              { scale: 1, opacity: 0.6 },
+              { scale: 3, opacity: 0, duration: 1.8, ease: "power1.out", repeat: -1, delay: i * 0.4, svgOrigin: `${r.getAttribute("cx")} ${r.getAttribute("cy")}` },
+            ),
           ),
         );
       const pinPop = { scale: 1, duration: 0.6, ease: "back.out(2)", svgOrigin: "" };

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { snappy } from "@/animations/springs";
 
 interface ToastProps {
@@ -19,7 +20,7 @@ export function Toast({ message, open, onClose, duration = 3200 }: ToastProps) {
     return () => window.clearTimeout(t);
   }, [open, onClose, duration]);
 
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[80] flex justify-center px-5">
       <AnimatePresence>

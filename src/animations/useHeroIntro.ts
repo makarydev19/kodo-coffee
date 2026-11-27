@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { gsap, MQ, SplitText, fontsReady, padMasks, useGSAP, isFinePointer, type MQConditions } from "./gsap";
+import { gsap, MQ, SplitText, fontsReady, padMasks, playWhileVisible, useGSAP, isFinePointer, type MQConditions } from "./gsap";
 
 /** Lengths along the ECG path where each R-wave peaks (y ≈ 22), as 0–1 progress. */
 function peakProgress(path: SVGPathElement): number[] {
@@ -69,8 +69,9 @@ export function useHeroIntro(scope: RefObject<HTMLElement | null>) {
         const cleanups: (() => void)[] = [];
 
         const startLoops = () => {
+          const loops: gsap.core.Animation[] = [];
           // bag float
-          gsap.to(bagFloat, { y: -10, rotation: -2, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          loops.push(gsap.to(bagFloat, { y: -10, rotation: -2, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 }));
 
           // heartbeat: dot rides the trace; bag + glow thump twice at each complex
           const [p1, p2] = peakProgress(ecgPath);
@@ -106,20 +107,24 @@ export function useHeroIntro(scope: RefObject<HTMLElement | null>) {
               .call(lubDub, [], 2.4 * p1)
               .call(lubDub, [], 2.4 * p2)
               .set(ecgDot, { opacity: 0 }, 2.4);
+            loops.push(beat);
           }
 
           // steam: rise, fade, trim from the bottom; staggered strands
           steam.forEach((s, i) => {
-            gsap.fromTo(
-              s,
-              { y: 0, opacity: 0.55, drawSVG: "0% 100%" },
-              { y: -24, opacity: 0, drawSVG: "40% 100%", duration: 2.8, ease: "sine.inOut", repeat: -1, delay: i * 0.9 },
+            loops.push(
+              gsap.fromTo(
+                s,
+                { y: 0, opacity: 0.55, drawSVG: "0% 100%" },
+                { y: -24, opacity: 0, drawSVG: "40% 100%", duration: 2.8, ease: "sine.inOut", repeat: -1, delay: i * 0.9 },
+              ),
             );
           });
 
           // badge spin (+ speed-up on hover, fine pointers)
           if (badgeText) {
             const spin = gsap.to(badgeText, { rotation: 360, svgOrigin: "100 100", duration: 18, ease: "none", repeat: -1 });
+            loops.push(spin);
             if (badge && isFinePointer()) {
               const fast = () => gsap.to(spin, { timeScale: 4, duration: 0.4, overwrite: true });
               const slow = () => gsap.to(spin, { timeScale: 1, duration: 0.6, overwrite: true });
@@ -131,6 +136,9 @@ export function useHeroIntro(scope: RefObject<HTMLElement | null>) {
               });
             }
           }
+
+          // no hidden per-frame work once the hero has scrolled away
+          playWhileVisible(root, loops);
 
           // scroll parallax (created after the intro so the scrub never fights it)
           const st = { trigger: root, start: "top top", end: "bottom top", scrub: true };

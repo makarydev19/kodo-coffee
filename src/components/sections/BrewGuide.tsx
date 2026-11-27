@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import type { BrewMethod, BrewMethodId, SectionIntro } from "@/content/types";
 import { BrewDevice } from "@/components/visuals/BrewDevice";
 import { TimerRing } from "@/components/visuals/TimerRing";
@@ -42,7 +43,7 @@ function BrewPanel({ m }: { m: BrewMethod }) {
 
 export function BrewGuide({ intro, methods, footnote }: BrewGuideProps) {
   const [active, setActive] = useState<BrewMethodId>(methods[0].id);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const method = methods.find((m) => m.id === active) ?? methods[0];
 
   return (

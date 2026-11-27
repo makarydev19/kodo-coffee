@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { layoutSpring } from "@/animations/springs";
 import type { CartItem } from "@/lib/cart-context";
 import { unitPrice } from "@/lib/cart-context";
@@ -18,7 +19,7 @@ interface CartLineItemProps {
 
 export function CartLineItem({ item, onQty, onRemove }: CartLineItemProps) {
   const p = getProduct(item.productId);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   return (
     <motion.li
       data-anim="cart-item"

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, type PanInfo, type Variants } from "motion/react";
+import { AnimatePresence, motion, type PanInfo, type Variants } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { drawer, EASE_EXPO, EASE_IN_OUT } from "@/animations/springs";
 import { scrollToTarget } from "@/animations/lenis-store";
 import { useCart, FREE_SHIPPING_THRESHOLD } from "@/lib/cart-context";
@@ -40,7 +41,7 @@ export function CartDrawer() {
   const [toast, setToast] = useState(false);
   const hideToast = useCallback(() => setToast(false), []);
 
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const [swipe, setSwipe] = useState(false);
 
   useFocusTrap(isOpen, panelRef, close, closeRef);

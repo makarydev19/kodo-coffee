@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import type { Filter, FilterId } from "@/content/types";
 import { snappy } from "@/animations/springs";
 
@@ -12,7 +13,7 @@ interface FilterPillsProps {
 }
 
 export function FilterPills({ filters, active, onChange, className = "" }: FilterPillsProps) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   return (
     <div
       role="group"

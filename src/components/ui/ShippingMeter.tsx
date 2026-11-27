@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { formatPrice } from "@/lib/format";
 import { snappy } from "@/animations/springs";
 
@@ -15,7 +16,7 @@ export function ShippingMeter({ subtotal, threshold }: { subtotal: number; thres
   const remaining = Math.max(0, threshold - subtotal);
   const ratio = Math.min(1, subtotal / threshold);
   const unlocked = remaining <= 0;
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const was = useRef(unlocked);
   const [burst, setBurst] = useState(0);
 

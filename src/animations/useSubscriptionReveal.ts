@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { gsap, MQ, useGSAP, type MQConditions } from "./gsap";
+import { gsap, MQ, playWhileVisible, useGSAP, type MQConditions } from "./gsap";
 
 const FAN_ROT = [-14, 0, 12];
 
@@ -45,8 +45,9 @@ export function useSubscriptionReveal(scope: RefObject<HTMLElement | null>) {
           scrollTrigger: { trigger: root, start: "top 60%", once: true },
           onComplete: () => {
             ctx.add(() =>
-              bags.forEach((b, i) =>
-                gsap.to(b, { y: i % 2 ? 8 : -8, duration: 3 + i * 0.5, ease: "sine.inOut", yoyo: true, repeat: -1 }),
+              playWhileVisible(
+                root,
+                bags.map((b, i) => gsap.to(b, { y: i % 2 ? 8 : -8, duration: 3 + i * 0.5, ease: "sine.inOut", yoyo: true, repeat: -1 })),
               ),
             );
           },

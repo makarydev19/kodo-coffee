@@ -19,8 +19,8 @@ const BG: Record<Theme, string> = {
 };
 
 /**
- * Fixed header. `data-header-theme` follows the section under the header
- * (simple scroll observer; the animation agent may replace it with ScrollTrigger).
+ * Fixed header. `data-header-theme` follows the section under the header (IntersectionObserver
+ * probe line, see below).
  * Wrapper `data-anim="header"` is the auto-hide target.
  */
 export function Header({ nav }: { nav: NavItem[] }) {
@@ -33,30 +33,57 @@ export function Header({ nav }: { nav: NavItem[] }) {
   useHeaderAutoHide(headerRef);
 
   useEffect(() => {
+    // Theme = the first section (document order) under a 1px probe line 40px from the top.
+    // Perf: an IntersectionObserver instead of reading every section's getBoundingClientRect on
+    // each scroll frame (with animations dirtying styles, each read forced a full layout; it was
+    // the top script cost while flick-scrolling on phones).
+    const PROBE = 40;
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("main [data-theme], footer[data-theme]")).filter(
+      (s) => !s.closest("[role=dialog]"),
+    );
+    const under = new Set<HTMLElement>();
+    const pick = () => {
+      const s = sections.find((el) => under.has(el));
+      if (s) setTheme(s.dataset.theme as Theme);
+    };
+    let io: IntersectionObserver | null = null;
+    const observe = () => {
+      io?.disconnect();
+      under.clear();
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => (e.isIntersecting ? under.add(e.target as HTMLElement) : under.delete(e.target as HTMLElement)));
+          pick();
+        },
+        { rootMargin: `-${PROBE}px 0px -${Math.max(0, window.innerHeight - PROBE - 1)}px 0px` },
+      );
+      sections.forEach((s) => io!.observe(s));
+    };
+    observe();
+
     let raf = 0;
-    const update = () => {
-      raf = 0;
-      const probe = 40;
-      const sections = document.querySelectorAll<HTMLElement>("main [data-theme], footer[data-theme]");
-      for (const s of sections) {
-        if (s.closest("[role=dialog]")) continue;
-        const r = s.getBoundingClientRect();
-        if (r.top <= probe && r.bottom > probe) {
-          setTheme(s.dataset.theme as Theme);
-          break;
-        }
-      }
-      setScrolled(window.scrollY > 8);
-    };
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (!raf)
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          setScrolled(window.scrollY > 8);
+        });
     };
-    update();
+    let lastH = window.innerHeight;
+    const onResize = () => {
+      onScroll();
+      if (window.innerHeight !== lastH) {
+        lastH = window.innerHeight;
+        observe();
+      }
+    };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
     return () => {
+      io?.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
   }, []);

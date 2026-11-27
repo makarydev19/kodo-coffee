@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { animate, useReducedMotion } from "motion/react";
+import { animate } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { gsap, prefersReducedMotion } from "@/animations/gsap";
 import { useSubscriptionReveal } from "@/animations/useSubscriptionReveal";
 import type { RoastProfile, Rhythm, SubscriptionContent } from "@/content/types";
@@ -23,7 +24,7 @@ const FAN = [
 function AnimatedPrice({ value, className, anim }: { value: number; className?: string; anim: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const from = useRef(value);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   useEffect(() => {
     const el = ref.current;
     if (!el || from.current === value) return;

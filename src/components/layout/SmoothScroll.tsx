@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
-import { gsap, ScrollTrigger, isFinePointer, prefersReducedMotion } from "@/animations/gsap";
+import { gsap, ScrollTrigger, isFinePointer, isTouchDevice, prefersReducedMotion } from "@/animations/gsap";
 import { setLenis, scrollToTarget } from "@/animations/lenis-store";
 import { useMagnetic } from "@/animations/useMagnetic";
 
@@ -20,7 +20,10 @@ export const useLenis = () => useContext(Ctx);
 
 /**
  * Lenis smooth scroll driven by the GSAP ticker (DESIGN §5.0). Not instantiated with
- * prefers-reduced-motion. Stops while any dialog locks the page (`html.is-locked`, set by
+ * prefers-reduced-motion, nor on touch-first devices: with `syncTouch: false` Lenis never smooths
+ * touch, it only added non-passive window touch listeners (every touch scroll waited on the main
+ * thread) and an <html> class rewrite (full style recalc) at each scroll start/stop. Those devices
+ * scroll natively; `html.is-locked` (overflow hidden) still locks the page under dialogs. Stops while any dialog locks the page (`html.is-locked`, set by
  * useFocusTrap), routes in-page anchor links through `lenis.scrollTo`, and refreshes
  * ScrollTrigger once fonts are in.
  */
@@ -28,7 +31,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   const [lenis, setLenisState] = useState<Lenis | null>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion() || isTouchDevice()) return;
     const l = new Lenis({
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),

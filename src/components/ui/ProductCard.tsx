@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type PointerEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion, useSpring, type Variants } from "motion/react";
+import { AnimatePresence, motion, useSpring, type Variants } from "motion/react";
+import { useReducedMotionSafe } from "@/animations/useReducedMotionSafe";
 import { EASE_EXPO, floatSpring, snappy } from "@/animations/springs";
 import { usePointerFine } from "@/animations/usePointerFine";
 import type { Product, Size } from "@/content/types";
@@ -30,7 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
   const [size, setSize] = useState<Size>("250g");
   const { add } = useCart();
   const slot = media.products[product.id];
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const fine = usePointerFine();
   const hoverable = fine && !reduced;
   const rotX = useSpring(0, floatSpring);
